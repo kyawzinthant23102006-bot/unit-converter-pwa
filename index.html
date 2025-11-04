@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Unit Converter Offline</title>
+    <!-- PWA Settings: Ensures the app acts like a standalone application on mobile -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#4f46e5"> 
+
+    <!-- Favicon / App Icon (Using Data URI for self-contained file) -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📐</text></svg>">
+    
+    <!-- PWA Manifest (Embedded as a Data URI for a single file) -->
+    <!-- This manifest provides the app name, icon, and display mode (standalone) for installation. -->
+    <link rel="manifest" href="data:application/json;base64,eyJpY29ucyI6IFt7ICJzaXplcyI6ICIxOTJ4MTkyIiwgInR5cGUiOiAiaW1hZ2UvcG5nIiwgInNyYyI6ICJkYXRhOmltYWdlL3N2Zyt4bWw7YmFzZTY0LFdJUEFEaXpPQUFBQUxWRTlPVlZJdFlTNW9aWE5wZDFKaWNIUnpMbWgwZEhBdldhR2h2Y0dWdWRtVnVZMlV2ZEM1amIzUnRhVzUwTDJsaGJHUXZkRzlyWlc0dFltNXZMbXB3Znc9PSJ9XSwgIm5hbWUiOiAi4YCQIO2Ntu+Mje+Mlu+MjO+MvyBhcHAiLCAic2hvcnRfbmFtZSI6ICLtjbfvjI3vjJbvjIzvjL8iLCAic3RhcnRfdXJsIjogIi4vIiwgImRpc3BsYXkiOiJzdGFuZGFsb25lIn0=">
+    <!-- Tailwind CSS CDN ကို ဖယ်ရှားပြီး Styles များကို တိုက်ရိုက်ထည့်သွင်းခြင်း -->
+    <style>
+        /* Base styles from Tailwind's Preflight and Inter font */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #15414a;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: #716be4;
+            padding: 2rem;
+            border-radius: 0.75rem; /* rounded-xl */
+            box-shadow: 0 20px 25px -5px rgba(65, 44, 44, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1); /* shadow-2xl */
+            width: 100%;
+            max-width: 28rem; /* max-w-md */
+            border: 1px solid #5ab70e;
+        }
+
+        .heading {
+            font-size: 1.875rem; /* text-3xl */
+            font-weight: 800; /* font-extrabold */
+            text-align: center;
+            color: #010305; /* text-indigo-700 */
+            margin-bottom: 1.5rem; /* mb-6 */
+        }
+    
+
+        .label {
+            display: block;
+            font-size: 0.875rem; /* text-sm */
+            font-weight: 600; /* font-semibold */
+            color: #000000; /* text-gray-700 */
+            margin-bottom: 0.5rem; /* mb-2 */
+        }
+
+        .input-style, .select-style {
+            width: 100%;
+            padding: 0.80rem; /* p-3 */
+            border-radius: 0.5rem; /* rounded-lg */
+            font-weight: 500; /* font-medium */
+            color: #010903; /* text-gray-800 */
+            transition: all 150ms ease-in-out;
+            appearance: none;
+        }
+
+        .input-value {
+            border: 1px solid #030912; /* border-gray-300 */
+            box-shadow: inset 0 2px 4px 0 rgba(55, 208, 139, 0.06); /* shadow-inner */
+        }
+
+        .input-value:focus {
+            outline: none;
+            border-color: #10b981; /* focus:border-green-500 */
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25); /* focus:ring-2 focus:ring-green-500 */
+        }
+
+        .select-category {
+            border: 1px solid #cc1515; /* border-indigo-300 */
+            background-color: #030c27; /* bg-indigo-50 */
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); /* shadow-sm */
+        }
+
+        .select-category:focus {
+            outline: none;
+            border-color: #151e14; /* focus:border-indigo-500 */
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25); /* focus:ring-2 focus:ring-indigo-500 */
+        }
+
+        .select-unit {
+            border: 2px solid #064544; /* border-gray-300 */
+            background-color: #65f299; /* bg-white */
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); /* shadow-sm */
+        }
+
+        .select-unit:focus {
+            outline: none;
+            border-color: #00000000; /* focus:border-green-500 */
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25); /* focus:ring-2 focus:ring-green-500 */
+        }
+        
+        .grid-layout {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+        }
+
+        .result-output {
+            background-color: #9bcf2a; /* bg-green-100 */
+            color: #000000; /* text-green-800 */
+            font-weight: 700; /* font-bold */
+            font-size: 1.125rem; /* text-lg */
+            cursor: default;
+        }
+
+        /* Icon Animation */
+        .icon-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 1.5rem 0; /* my-6 */
+        }
+
+        .icon-svg {
+            width: 2rem; /* w-8 */
+            height: 2rem; /* h-8 */
+            color: #030000; /* text-indigo-500 */
+            /* Custom pulse animation for a nice visual effect */
+            animation: pulse-icon 1.5s infinite;
+        }
+
+        @keyframes pulse-icon {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.5;
+                transform: scale(1.1);
+            }
+        }
+        
+    </style>
+    </head>
+<body class="p-4">
+
+    <div id="app" class="container">
+        <h1 class="heading">
+            Unit Converter
+        </h1>
+
+        <!-- အမျိုးအစား ရွေးချယ်ခြင်း -->
+        <div class="mb-5">
+            <label for="category" class="label">အမျိုးအစား (Category)</label>
+            <select id="category" onchange="updateUnits(); convertUnit();">
+                class="select-style select-category>
+                <option value="length">အလျား (Length)</option>
+                <option value="area">ဧရိယာ (Area)</option>
+                <option value="volume">ထုထည် (Volume)</option>
+                <option value="mass">အလေးချိန် (Mass)</option>
+                <option value="time">အချိန် (Time)</option>
+                <option value="temperature">အပူချိန် (Temperature)</option>
+                <option value="pressure">ဖိအား (Pressure)</option>
+                <option value="energy">စွမ်းအင် (Energy)</option>
+            </select>
+        </div>
+
+        <!-- ထည့်သွင်းမှု ဧရိယာ -->
+        <div class="grid-layout mb-6">
+            <!-- တန်ဖိုး (Value) Input -->
+            <div>
+                <label for="inputValue" class="label">တန်ဖိုး (Value)</label>
+                <input type="number" id="inputValue" value="1" min="0" oninput="convertUnit()"
+                    class="input-style input-value">
+            </div>
+
+            <!-- From Unit ရွေးချယ်ခြင်း -->
+            <div>
+                <label for="fromUnit" class="label">မှ (From)</label>
+                <select id="fromUnit" onchange="convertUnit()"
+                    class="select-style select-unit">
+                    <!-- Options will be populated by JavaScript -->
+                </select>
+            </div>
+        </div>
+
+        <!-- Icon နှင့် ရလဒ် ဧရိယာ -->
+        <div class="icon-container">
+            <!-- ရှင်းလင်းစွာ ပြောင်းလဲနေကြောင်း ပြသရန် Icon -->
+            <svg class="icon-svg" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
+            </svg>
+        </div>
+
+        <!-- ရလဒ် ဧရိယာ -->
+        <div class="grid-layout">
+            <!-- Result Output -->
+            <div>
+                <label for="resultValue" class="label">ရလဒ် (Result)</label>
+                <input type="text" id="resultValue" readonly placeholder="ရလဒ်"
+                    class="input-style result-output">
+            </div>
+
+            <!-- To Unit ရွေးချယ်ခြင်း -->
+            <div>
+                <label for="toUnit" class="label">သို့ (To)</label>
+                <select id="toUnit" onchange="convertUnit()"
+                    class="select-style select-unit">
+                    <!-- Options will be populated by JavaScript -->
+                </select>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // ယူနစ် အမျိုးအစားများနှင့် Conversion Factors များ
+        const conversionData = {
+            length: {
+                // Base Unit: meter (မီတာ)
+                'nanometer': { name_my: 'နာနိုမီတာ (nm)', factor: 1e9 },
+                'micrometer': { name_my: 'မိုက်ကရိုမီတာ (µm)', factor: 1e6 },
+                'millimeter': { name_my: 'မီလီမီတာ (mm)', factor: 1000.0 },
+                'centimeter': { name_my: 'စင်တီမီတာ (cm)', factor: 100.0 },
+                'meter': { name_my: 'မီတာ (m)', factor: 1.0 },
+                'kilometer': { name_my: 'ကီလိုမီတာ (km)', factor: 0.001 },
+                'inch': { name_my: 'လက်မ (in)', factor: 39.3701 }, // 1m = 39.3701 in
+                'foot': { name_my: 'ပေ (ft)', factor: 3.28084 }, // 1m = 3.28084 ft
+                'yard': { name_my: 'ကိုက် (yd)', factor: 1.09361 }, // 1m = 1.09361 yd
+                'chain': { name_my: 'သံကြိုး (chain)', factor: 1 / 20.1168 }, // 1m = 1/20.1168 chain (1 chain = 20.1168m)
+                'furlong': { name_my: 'ဖာလုံ (fur)', factor: 1 / 201.168 }, // 1m = 1/201.168 fur (1 fur = 201.168m)
+                'mile': { name_my: 'မိုင် (mi)', factor: 0.000621371 }, // 1m = 0.000621 mi
+                'nautical_mile': { name_my: 'ရေကြောင်းမိုင် (nmi)', factor: 0.000539957 }, // 1m = 0.00054 nmi (1 nmi = 1852m)
+            },
+            area: {
+                // Base Unit: square_meter (စတုရန်းမီတာ)
+                'square_millimeter': { name_my: 'စတုရန်းမီလီမီတာ', factor: 1e6 },
+                'square_centimeter': { name_my: 'စတုရန်းစင်တီမီတာ', factor: 10000.0 },
+                'square_meter': { name_my: 'စတုရန်းမီတာ', factor: 1.0 },
+                'square_kilometer': { name_my: 'စတုရန်းကီလိုမီတာ', factor: 0.000001 },
+                'square_inch': { name_my: 'စတုရန်းလက်မ', factor: 1550.0031 }, // 1 sq m = 1550 sq in
+                'square_foot': { name_my: 'စတုရန်းပေ', factor: 10.7639 },
+                'square_yard': { name_my: 'စတုရန်းကိုက်', factor: 1.19599 }, // 1 sq m = 1.196 sq yd
+                'acre': { name_my: 'ဧက (ac)', factor: 0.000247105 }, // 1 sq m = 0.000247 ac
+                'hectare': { name_my: 'ဟက်တာ (ha)', factor: 0.0001 },
+                'square_mile': { name_my: 'စတုရန်းမိုင်', factor: 3.86102e-7 }, // 1 sq m = 3.86e-7 sq mi
+            },
+            volume: {
+                // Base Unit: cubic_meter (ကုဗမီတာ)
+                'cubic_millimeter': { name_my: 'ကုဗမီလီမီတာ', factor: 1e9 },
+                'cubic_centimeter': { name_my: 'ကုဗစင်တီမီတာ', factor: 1e6 },
+                'cubic_meter': { name_my: 'ကုဗမီတာ', factor: 1.0 },
+                'liter': { name_my: 'လီတာ (L)', factor: 1000.0 },
+                'milliliter': { name_my: 'မီလီလီတာ (mL)', factor: 1000000.0 },
+                'cubic_foot': { name_my: 'ကုဗပေ', factor: 35.3147 },
+                'fluid_ounce_us': { name_my: 'အရည်အောင်စ (US)', factor: 33814.0 }, // 1 cu m = 33814 US fl oz
+                'teaspoon_us': { name_my: 'လက်ဖက်ရည်ဇွန်း (US)', factor: 202884.0 }, // 1 cu m = 202884 US tsp
+                'tablespoon_us': { name_my: 'စားပွဲတင်ဇွန်း (US)', factor: 67628.0 }, // 1 cu m = 67628 US tbsp
+                'gallon_us': { name_my: 'ဂါလန် (US)', factor: 264.172 },
+            },
+            mass: {
+                // Base Unit: kilogram (ကီလိုဂရမ်)
+                'carat': { name_my: 'ကယ်ရတ် (ct)', factor: 5000.0 }, // 1 kg = 5000 ct
+                'milligram': { name_my: 'မီလီဂရမ် (mg)', factor: 1000000.0 },
+                'gram': { name_my: 'ဂရမ် (g)', factor: 1000.0 },
+                'kyat_tha': { name_my: 'ကျပ်သား', factor: 1 / 0.0163293 }, // 1 Kyatta = 0.0163293 kg
+                'kilogram': { name_my: 'ကီလိုဂရမ် (kg)', factor: 1.0 },
+                'vis': { name_my: 'ပိဿာ', factor: 1 / 1.63293 }, // 1 Vis = 1.63293 kg
+                'ounce': { name_my: 'အောင်စ (oz)', factor: 35.274 }, // 1 kg = 35.274 oz
+                'pound': { name_my: 'ပေါင် (lb)', factor: 2.20462 }, // 1 kg = 2.20462 lb
+                'stone': { name_my: 'ကျောက် (st)', factor: 0.157473 }, // 1 stone = 6.35029 kg
+                'metric_ton': { name_my: 'မက်ထရစ်တန် (t)', factor: 0.001 },
+                'short_ton': { name_my: 'တန် (US)', factor: 0.00110231 }, // 1 US Ton = 907.185 kg
+                'long_ton': { name_my: 'တန် (Imperial)', factor: 0.000984207 }, // 1 UK Ton = 1016.05 kg
+            },
+            time: {
+                // Base Unit: second (စက္ကန့်)
+                'nanosecond': { name_my: 'နာနိုစက္ကန့် (ns)', factor: 1e9 },
+                'millisecond': { name_my: 'မီလီစက္ကန့် (ms)', factor: 1000.0 },
+                'second': { name_my: 'စက္ကန့် (s)', factor: 1.0 },
+                'minute': { name_my: 'မိနစ် (min)', factor: 1 / 60 },
+                'hour': { name_my: 'နာရီ (hr)', factor: 1 / 3600 },
+                'day': { name_my: 'ရက် (day)', factor: 1 / 86400 },
+                'week': { name_my: 'သီတင်းပတ် (week)', factor: 1 / 604800 },
+                'year': { name_my: 'နှစ် (year)', factor: 1 / 31536000 },
+            },
+            pressure: {
+                // Base Unit: pascal (ပါစကယ်)
+                'pascal': { name_my: 'ပါစကယ် (Pa)', factor: 1.0 },
+                'kilopascal': { name_my: 'ကီလိုပါစကယ် (kPa)', factor: 0.001 },
+                'megapascal': { name_my: 'မဂ္ဂါပါစကယ် (MPa)', factor: 1.0e-6 },
+                'bar': { name_my: 'ဘား (bar)', factor: 1.0e-5 },
+                'atmosphere': { name_my: 'လေထုဖိအား (atm)', factor: 9.86923e-6 },
+                'psi': { name_my: 'PSI', factor: 0.000145038 },
+                'torr': { name_my: 'Torr', factor: 0.00750062 }, // 1 Pa = 0.0075 Torr
+            },
+            energy: {
+                // Base Unit: joule (ဂျိုးလ်)
+                'joule': { name_my: 'ဂျိုးလ် (J)', factor: 1.0 },
+                'kilojoule': { name_my: 'ကီလိုဂျိုးလ် (kJ)', factor: 0.001 },
+                'megajoule': { name_my: 'မဂ္ဂါဂျိုးလ် (MJ)', factor: 1.0e-6 },
+                'calorie': { name_my: 'ကယ်လိုရီ (cal)', factor: 0.239006 },
+                'kilocalorie': { name_my: 'ကီလိုကယ်လိုရီ (kcal)', factor: 0.000239006 },
+                'electronvolt': { name_my: 'အီလက်ထရွန်ဗို့ (eV)', factor: 6.242e18 }, // 1 J = 6.242e18 eV
+                'kwh': { name_my: 'ကီလိုဝပ်နာရီ (kWh)', factor: 2.77778e-7 },
+            },
+            temperature: {
+                // Temperature သည် Non-linear ဖြစ်သောကြောင့် factor မသုံးဘဲ သီးသန့် function ဖြင့် တွက်ချက်မည်။
+                'celsius': { name_my: 'ဆဲလ်စီးယပ် (°C)', factor: null },
+                'fahrenheit': { name_my: 'ဖာရင်ဟိုက် (°F)', factor: null },
+                'kelvin': { name_my: 'ကယ်လ်ဗင် (K)', factor: null },
+            }
+        };
+
+        /**
+         * ရွေးချယ်ထားသော အမျိုးအစားအလိုက် From/To Unit dropdown များကို update လုပ်ပေးသော function
+         */
+        function updateUnits() {
+            const category = document.getElementById('category').value;
+            const units = conversionData[category];
+            const fromUnitSelect = document.getElementById('fromUnit');
+            const toUnitSelect = document.getElementById('toUnit');
+
+            // Dropdown များကို ရှင်းလင်းခြင်း
+            fromUnitSelect.innerHTML = '';
+            toUnitSelect.innerHTML = '';
+
+            // Options များကို အသစ်ထည့်သွင်းခြင်း
+            for (const key in units) {
+                const unitData = units[key];
+                const option = `<option value="${key}">${unitData.name_my}</option>`;
+                fromUnitSelect.innerHTML += option;
+                toUnitSelect.innerHTML += option;
+            }
+
+            // Default ရွေးချယ်ထားသည့် တန်ဖိုး သတ်မှတ်ခြင်း
+            if (category === 'length') {
+                fromUnitSelect.value = 'meter';
+                toUnitSelect.value = 'chain'; 
+            } else if (category === 'mass') {
+                fromUnitSelect.value = 'kilogram';
+                toUnitSelect.value = 'vis'; // ပိဿာ
+            } else if (category === 'area') {
+                fromUnitSelect.value = 'square_meter';
+                toUnitSelect.value = 'acre';
+            } else if (category === 'volume') {
+                fromUnitSelect.value = 'liter';
+                toUnitSelect.value = 'tablespoon_us';
+            } else if (category === 'time') {
+                fromUnitSelect.value = 'second';
+                toUnitSelect.value = 'minute';
+            } else if (category === 'pressure') {
+                fromUnitSelect.value = 'pascal';
+                toUnitSelect.value = 'psi';
+            } else if (category === 'energy') {
+                fromUnitSelect.value = 'joule';
+                toUnitSelect.value = 'kilocalorie';
+            } else if (category === 'temperature') {
+                fromUnitSelect.value = 'celsius';
+                toUnitSelect.value = 'fahrenheit';
+            }
+        }
+
+        /**
+         * Unit Conversion အဓိက လုပ်ဆောင်ချက်
+         */
+        function convertUnit() {
+            const category = document.getElementById('category').value;
+            const fromUnit = document.getElementById('fromUnit').value;
+            const toUnit = document.getElementById('toUnit').value;
+            const inputValueEl = document.getElementById('inputValue');
+            const resultValueEl = document.getElementById('resultValue');
+
+            let inputValue = parseFloat(inputValueEl.value);
+
+            if (isNaN(inputValue)) {
+                resultValueEl.value = '0.00';
+                return;
+            }
+            // အပူချိန် မဟုတ်ဘဲ တန်ဖိုးက negative ဖြစ်နေရင် 0 အဖြစ် ပြောင်းလိုက်သည်
+            if (inputValue < 0 && category !== 'temperature') {
+                inputValue = 0;
+                inputValueEl.value = 0;
+            }
+
+            let result = 0;
+
+            if (category === 'temperature') {
+                result = convertTemperature(inputValue, fromUnit, toUnit);
+            } else {
+                // Multiplicative Units များ တွက်ချက်ခြင်း
+                const units = conversionData[category];
+                const fromFactor = units[fromUnit].factor;
+                const toFactor = units[toUnit].factor;
+
+                if (fromFactor === null || toFactor === null || fromFactor === 0 || toFactor === 0) {
+                    resultValueEl.value = 'Error: Invalid Factor';
+                    return;
+                }
+
+                // Base Unit သို့ ပြောင်းလဲခြင်း: value_in_base = inputValue / fromFactor
+                const valueInBase = inputValue / fromFactor;
+
+                // Target Unit သို့ ပြောင်းလဲခြင်း: result = value_in_base * toFactor
+                result = valueInBase * toFactor;
+            }
+
+            // ရလဒ်ကို ဒဿမ ၈ နေရာအထိ ကန့်သတ်ပြသခြင်း
+            if (isNaN(result) || !isFinite(result)) {
+                resultValueEl.value = 'Error';
+            } else {
+                resultValueEl.value = result.toFixed(8);
+            }
+        }
+
+        /**
+         * အပူချိန် ပြောင်းလဲခြင်း Logic (Celsius ကို Base Unit အဖြစ်သုံးသည်)
+         */
+        function convertTemperature(value, from, to) {
+            let celsius = 0;
+
+            // Step 1: Input Unit မှ Celsius သို့ ပြောင်းလဲခြင်း
+            switch (from) {
+                case 'celsius':
+                    celsius = value;
+                    break;
+                case 'fahrenheit':
+                    celsius = (value - 32) * 5 / 9;
+                    break;
+                case 'kelvin':
+                    // Kelvin က 0 အောက် နည်းလို့မရ
+                    if (value < 0) {
+                        return NaN; 
+                    }
+                    celsius = value - 273.15;
+                    break;
+                default:
+                    return NaN;
+            }
+            
+            // Step 2: Celsius မှ Target Unit သို့ ပြောင်းလဲခြင်း
+            switch (to) {
+                case 'celsius':
+                    return celsius;
+                case 'fahrenheit':
+                    return (celsius * 9 / 5) + 32;
+                case 'kelvin':
+                    // Convert to Kelvin. Result should be checked for Absolute Zero
+                    const kelvinResult = celsius + 273.15;
+                    return kelvinResult < 0 ? NaN : kelvinResult;
+                default:
+                    return NaN;
+            }
+        }
+
+        // စာမျက်နှာ စတင်ဖွင့်စဉ် Initialization လုပ်ဆောင်ခြင်း
+        window.onload = function() {
+            updateUnits(); // Unit dropdown များကို စတင်ထည့်သွင်းခြင်း
+            convertUnit(); // ပထမဆုံးအကြိမ် တွက်ချက်ခြင်း
+        };
+    </script>
+</body>
+</html>
